@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-hhfg-mist font-sans text-hhfg-forest antialiased;
+  }
+
+  ::selection {
+    background: #1c6b45;
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 3px solid #1c6b45;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-label text-hhfg-emerald;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm px-5 py-3 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-hhfg-emerald text-white hover:bg-hhfg-pine active:bg-hhfg-forest;
+  }
+
+  .btn-forest {
+    @apply btn bg-hhfg-forest text-white hover:bg-hhfg-pine;
+  }
+
+  .btn-outline {
+    @apply btn border border-hhfg-emerald/35 bg-transparent text-hhfg-emerald hover:border-hhfg-emerald hover:bg-hhfg-emerald/5;
+  }
+
+  .btn-light {
+    @apply btn bg-hhfg-mist text-hhfg-forest hover:bg-white;
+  }
+
+  .field-label {
+    @apply mb-2 block text-sm font-semibold text-hhfg-forest;
+  }
+
+  .field {
+    @apply w-full rounded-sm border border-hhfg-sage bg-white px-3.5 py-2.5 text-sm text-hhfg-forest shadow-sm transition-colors placeholder:text-hhfg-forest/40 hover:border-hhfg-leaf/60 focus:border-hhfg-emerald focus:outline-none focus:ring-2 focus:ring-hhfg-emerald/25;
+  }
+
+  .field-error {
+    @apply border-hhfg-crimson focus:border-hhfg-crimson focus:ring-hhfg-crimson/20;
+  }
+
+  .panel {
+    @apply border border-hhfg-sage bg-hhfg-surface shadow-panel;
+  }
+
+  .link-underline {
+    @apply underline decoration-hhfg-leaf decoration-2 underline-offset-4 hover:text-hhfg-emerald;
+  }
+}
+
+/* Woven banig texture used behind imagery placeholders. */
+.weave {
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.16) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(255, 255, 255, 0.16) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(14, 44, 29, 0.14) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(14, 44, 29, 0.14) 25%, transparent 25%);
+  background-position: 0 0, 12px 0, 12px 0, 0 0;
+  background-size: 24px 24px;
+  background-repeat: repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(28, 107, 69, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

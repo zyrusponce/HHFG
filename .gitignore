@@ -1,0 +1,15 @@
+/freebuff-sites-build/
+
+# Dependencies and build output
+node_modules/
+dist/
+tsconfig.tsbuildinfo
+
+# Chat and tool artifacts
+.freebuff/
+.cloud-attachments/
+
+# Local environment files (keep .env.example tracked)
+.env
+.env.local
+.env.*.local
