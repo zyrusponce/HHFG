@@ -98,9 +98,9 @@ export function MembersPage() {
             </button>
           </div>
         ) : (
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((member) => (
-              <li key={member.id} className="flex items-center gap-4 border border-hhfg-sage bg-hhfg-surface p-4">
+              <li key={member.id} className="flex min-w-0 items-center gap-4 border border-hhfg-sage bg-hhfg-surface p-4">
                 <div
                   className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-hhfg-forest/10 bg-hhfg-sage/50 text-hhfg-forest/45"
                   aria-hidden

@@ -41,7 +41,7 @@ function AdminLogin({ onSignIn }: { onSignIn: (email: string, password: string) 
   return (
     <div className="bg-hhfg-mist">
       <div className="container-page max-w-4xl pb-20 pt-14">
-        <div className="grid overflow-hidden border border-hhfg-sage bg-hhfg-surface shadow-panel sm:grid-cols-[0.9fr_1.1fr]">
+        <div className="grid grid-cols-1 overflow-hidden border border-hhfg-sage bg-hhfg-surface shadow-panel sm:grid-cols-[0.9fr_1.1fr]">
           <div className="bg-hhfg-forest p-7 text-hhfg-mist">
             <p className="text-[10px] font-semibold uppercase tracking-label text-hhfg-mint">Officer access</p>
             <h1 className="mt-3 font-serif text-3xl leading-tight">Booking &amp; calendar desk</h1>
@@ -259,7 +259,7 @@ function AdminDashboard({ session }: { session: Session }) {
           <StatTile label="Pairs next 30 days" value={stats.pairsNext30} hint={`${stats.pairsNext30 * 2} dancers committed`} />
         </div>
 
-        <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
+        <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
           <div className="min-w-0">
             <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex w-fit border border-hhfg-forest/20 bg-hhfg-surface" role="tablist" aria-label="Calendar view">

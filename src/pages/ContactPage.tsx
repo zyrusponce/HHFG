@@ -19,9 +19,9 @@ export function ContactPage() {
         </div>
       </section>
 
-      <section className="container-page grid gap-8 py-10 lg:grid-cols-[1.15fr_0.85fr]">
+      <section className="container-page grid grid-cols-1 gap-8 py-10 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="space-y-6">
-          <div className="grid gap-px overflow-hidden border border-hhfg-sage bg-hhfg-forest/12 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-px overflow-hidden border border-hhfg-sage bg-hhfg-forest/12 sm:grid-cols-2">
             <a href={`mailto:${ORG.email}`} className="group bg-hhfg-surface p-5 transition-colors hover:bg-white">
               <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-label text-hhfg-emerald">
                 <Mail width={14} height={14} /> Email

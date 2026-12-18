@@ -160,7 +160,7 @@ export function HomePage() {
       {/* Suites */}
       <section className="border-y border-hhfg-sage bg-hhfg-surface">
         <div className="container-page py-16">
-          <div className="grid gap-8 lg:grid-cols-[0.9fr_1.4fr]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.4fr]">
             <div>
               <p className="eyebrow">The repertoire</p>
               <h2 className="mt-2 font-serif text-3xl leading-tight text-hhfg-forest">
@@ -175,7 +175,7 @@ export function HomePage() {
               </Link>
             </div>
 
-            <div className="grid gap-px overflow-hidden border border-hhfg-sage bg-hhfg-sage sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-px overflow-hidden border border-hhfg-sage bg-hhfg-sage sm:grid-cols-2">
               {DANCE_SUITES.map((suite, index) => (
                 <div key={suite} className="bg-hhfg-surface p-5">
                   <div className="flex items-baseline justify-between">
@@ -210,7 +210,7 @@ export function HomePage() {
         ) : posts.length === 0 ? (
           <EmptyNotice className="mt-8">No activity entries yet. Past programmes and community work will appear here.</EmptyNotice>
         ) : (
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
           {posts.map((post) => (
             <Link key={post.id} to={`/events?post=${post.slug}`} className="group flex flex-col">
               <ArtTile seed={post.coverImage} src={post.coverPhoto} suite={post.danceSuite} caption={post.title} plain className="aspect-[4/3]" />
@@ -233,7 +233,7 @@ export function HomePage() {
 
       {/* CTA */}
       <section className="bg-hhfg-forest">
-        <div className="container-page grid items-center gap-8 py-12 sm:grid-cols-[1fr_auto]">
+        <div className="container-page grid grid-cols-1 items-center gap-8 py-12 sm:grid-cols-[1fr_auto]">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-label text-hhfg-mint">Bookings for 2026–2027</p>
             <h2 className="mt-3 font-serif text-3xl leading-tight text-hhfg-mist sm:text-4xl">

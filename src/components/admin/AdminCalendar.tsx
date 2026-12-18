@@ -46,11 +46,14 @@ function EventChip({ invitation, onSelect, dense = false }: { invitation: DanceI
     <button
       type="button"
       onClick={() => onSelect(invitation)}
-      className={`w-full border-l-2 px-1.5 py-1 text-left text-[10px] leading-tight transition-colors ${chipClasses(invitation)}`}
+      className={`w-full min-w-0 border-l-2 px-0.5 py-0.5 text-left text-[8px] leading-tight transition-colors sm:px-1.5 sm:py-1 sm:text-[10px] ${chipClasses(invitation)}`}
       title={`${invitation.inviterName} · ${toTimeLabel(invitation.startTime)}–${toTimeLabel(invitation.endTime)}`}
     >
-      <span className="block font-semibold tabular-nums">{toTimeLabel(invitation.startTime)}</span>
-      {!dense && <span className="block truncate opacity-80">{invitation.inviterName}</span>}
+      <span className="block truncate font-semibold tabular-nums">
+        <span className="sm:hidden">{invitation.startTime}</span>
+        <span className="hidden sm:inline">{toTimeLabel(invitation.startTime)}</span>
+      </span>
+      {!dense && <span className="hidden truncate opacity-80 sm:block">{invitation.inviterName}</span>}
     </button>
   );
 }
@@ -117,96 +120,53 @@ export function AdminCalendar({ view, cursor, invitations, filterDate, onSelect,
       </header>
 
       {view === 'month' && (
-        <div className="overflow-x-auto">
-          <div className="min-w-[760px]">
-            <div className="grid grid-cols-7 border-b border-hhfg-forest/10 bg-hhfg-mist/50">
-              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
-                <div key={day} className="px-2 py-2 text-[10px] font-semibold uppercase tracking-label text-hhfg-forest/50">
-                  {day}
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7">
-              {daysInMonthGrid(cursor).map((iso) => {
-                const events = byDate.get(iso) ?? [];
-                const inMonth = toDate(iso).getMonth() === cursor.getMonth();
-                const isToday = iso === today;
-                return (
-                  <div
-                    key={iso}
-                    className={`min-h-[116px] border-b border-r border-hhfg-forest/8 p-1.5 last:border-r-0 ${
-                      inMonth ? 'bg-hhfg-surface' : 'bg-hhfg-mist/40'
-                    } ${isWeekend(iso) && inMonth ? 'bg-hhfg-mist/50' : ''}`}
-                  >
-                    <div className="mb-1 flex items-center justify-between">
-                      <span
-                        className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ${
-                          isToday ? 'bg-hhfg-forest text-hhfg-mint' : inMonth ? 'text-hhfg-forest/75' : 'text-hhfg-forest/30'
-                        }`}
-                      >
-                        {toDate(iso).getDate()}
-                      </span>
-                      {events.some((e) => e.hasConflict) && <span className="h-1.5 w-1.5 rounded-full bg-hhfg-crimson" aria-label="Conflict on this day" />}
-                    </div>
-                    <div className="space-y-1">
-                      {events.slice(0, 2).map((event) => (
-                        <EventChip key={event.id} invitation={event} onSelect={onSelect} />
-                      ))}
-                      {events.length > 2 && (
-                        <button
-                          type="button"
-                          onClick={() => onShowDay(iso)}
-                          className="w-full px-1.5 py-0.5 text-left text-[10px] font-semibold text-hhfg-emerald hover:underline"
-                        >
-                          +{events.length - 2} more
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+        <div>
+          <div className="grid grid-cols-7 border-b border-hhfg-forest/10 bg-hhfg-mist/50">
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
+              <div
+                key={day}
+                className="px-1 py-2 text-center text-[9px] font-semibold uppercase tracking-wide text-hhfg-forest/50 sm:px-2 sm:text-left sm:text-[10px] sm:tracking-label"
+              >
+                <span className="sm:hidden">{day[0]}</span>
+                <span className="hidden sm:inline">{day}</span>
+              </div>
+            ))}
           </div>
-        </div>
-      )}
-
-      {view === 'week' && (
-        <div className="overflow-x-auto">
-          <div className="grid min-w-[840px] grid-cols-7">
-            {Array.from({ length: 7 }, (_, i) => {
-              const iso = addDays(startOfWeek(toIso(cursor)), i);
+          <div className="grid grid-cols-7">
+            {daysInMonthGrid(cursor).map((iso) => {
               const events = byDate.get(iso) ?? [];
+              const inMonth = toDate(iso).getMonth() === cursor.getMonth();
               const isToday = iso === today;
               return (
-                <div key={iso} className={`min-h-[380px] border-r border-hhfg-forest/8 last:border-r-0 ${isToday ? 'bg-hhfg-mist/50' : ''}`}>
-                  <div className={`border-b border-hhfg-forest/10 px-2 py-2 text-center ${isToday ? 'bg-hhfg-forest text-hhfg-mist' : 'bg-hhfg-mist/40'}`}>
-                    <p className={`text-[10px] font-semibold uppercase tracking-label ${isToday ? 'text-hhfg-mint' : 'text-hhfg-forest/50'}`}>
-                      {formatWeekday(iso).slice(0, 3)}
-                    </p>
-                    <p className={`font-serif text-lg leading-tight ${isToday ? 'text-hhfg-mist' : 'text-hhfg-forest'}`}>
+                <div
+                  key={iso}
+                  className={`min-h-[72px] min-w-0 border-b border-r border-hhfg-forest/8 p-0.5 last:border-r-0 sm:min-h-[108px] sm:p-1.5 lg:min-h-[116px] ${
+                    inMonth ? 'bg-hhfg-surface' : 'bg-hhfg-mist/40'
+                  } ${isWeekend(iso) && inMonth ? 'bg-hhfg-mist/50' : ''}`}
+                >
+                  <div className="mb-0.5 flex items-center justify-between sm:mb-1">
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold sm:h-6 sm:w-6 sm:text-[11px] ${
+                        isToday ? 'bg-hhfg-forest text-hhfg-mint' : inMonth ? 'text-hhfg-forest/75' : 'text-hhfg-forest/30'
+                      }`}
+                    >
                       {toDate(iso).getDate()}
-                    </p>
+                    </span>
+                    {events.some((e) => e.hasConflict) && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-hhfg-crimson" aria-label="Conflict on this day" />}
                   </div>
-                  <div className="space-y-1.5 p-1.5">
-                    {events.length === 0 && <p className="px-1 pt-2 text-[10px] text-hhfg-forest/25">No bookings</p>}
-                    {events.map((event) => (
-                      <button
-                        key={event.id}
-                        type="button"
-                        onClick={() => onSelect(event)}
-                        className={`w-full border-l-2 p-2 text-left transition-colors ${chipClasses(event)}`}
-                      >
-                        <span className="flex items-center gap-1 text-[10px] font-semibold">
-                          {toTimeLabel(event.startTime)} – {toTimeLabel(event.endTime)}
-                          {event.hasConflict && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-hhfg-crimson" />}
-                        </span>
-                        <span className="mt-1 block truncate text-[11px] font-medium">{event.inviterName}</span>
-                        <span className="mt-0.5 block truncate text-[10px] opacity-70">{event.location.split(',')[0]}</span>
-                        <span className="mt-1 inline-flex items-center gap-1 text-[10px] opacity-70">
-                          <Users width={10} height={10} /> {event.dancerPairs} pairs
-                        </span>
-                      </button>
+                  <div className="space-y-0.5 sm:space-y-1">
+                    {events.slice(0, 2).map((event) => (
+                      <EventChip key={event.id} invitation={event} onSelect={onSelect} />
                     ))}
+                    {events.length > 2 && (
+                      <button
+                        type="button"
+                        onClick={() => onShowDay(iso)}
+                        className="w-full px-0.5 py-0.5 text-left text-[8px] font-semibold text-hhfg-emerald hover:underline sm:px-1.5 sm:text-[10px]"
+                      >
+                        +{events.length - 2} more
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -215,10 +175,61 @@ export function AdminCalendar({ view, cursor, invitations, filterDate, onSelect,
         </div>
       )}
 
+      {view === 'week' && (
+        <div className="grid grid-cols-7">
+          {Array.from({ length: 7 }, (_, i) => {
+            const iso = addDays(startOfWeek(toIso(cursor)), i);
+            const events = byDate.get(iso) ?? [];
+            const isToday = iso === today;
+            return (
+              <div key={iso} className={`min-h-[280px] min-w-0 border-r border-hhfg-forest/8 last:border-r-0 sm:min-h-[380px] ${isToday ? 'bg-hhfg-mist/50' : ''}`}>
+                <div className={`border-b border-hhfg-forest/10 px-0.5 py-2 text-center sm:px-2 ${isToday ? 'bg-hhfg-forest text-hhfg-mist' : 'bg-hhfg-mist/40'}`}>
+                  <p className={`text-[9px] font-semibold uppercase tracking-wide sm:text-[10px] sm:tracking-label ${isToday ? 'text-hhfg-mint' : 'text-hhfg-forest/50'}`}>
+                    <span className="sm:hidden">{formatWeekday(iso).slice(0, 1)}</span>
+                    <span className="hidden sm:inline">{formatWeekday(iso).slice(0, 3)}</span>
+                  </p>
+                  <p className={`font-serif text-base leading-tight sm:text-lg ${isToday ? 'text-hhfg-mist' : 'text-hhfg-forest'}`}>
+                    {toDate(iso).getDate()}
+                  </p>
+                </div>
+                <div className="space-y-1 p-0.5 sm:space-y-1.5 sm:p-1.5">
+                  {events.length === 0 && (
+                    <p className="px-0.5 pt-2 text-center text-[9px] text-hhfg-forest/25 sm:px-1 sm:text-left sm:text-[10px]">
+                      <span className="sm:hidden">—</span>
+                      <span className="hidden sm:inline">No bookings</span>
+                    </p>
+                  )}
+                  {events.map((event) => (
+                    <button
+                      key={event.id}
+                      type="button"
+                      onClick={() => onSelect(event)}
+                      title={`${event.inviterName} · ${toTimeLabel(event.startTime)}–${toTimeLabel(event.endTime)}`}
+                      className={`w-full min-w-0 border-l-2 p-0.5 text-left transition-colors sm:p-2 ${chipClasses(event)}`}
+                    >
+                      <span className="flex items-start gap-0.5 text-[8px] font-semibold leading-tight sm:items-center sm:gap-1 sm:text-[10px]">
+                        <span className="sm:hidden">{event.startTime}</span>
+                        <span className="hidden sm:inline">{toTimeLabel(event.startTime)} – {toTimeLabel(event.endTime)}</span>
+                        {event.hasConflict && <span className="ml-auto mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-hhfg-crimson sm:mt-0" />}
+                      </span>
+                      <span className="mt-1 hidden truncate text-[11px] font-medium sm:block">{event.inviterName}</span>
+                      <span className="mt-0.5 hidden truncate text-[10px] opacity-70 sm:block">{event.location.split(',')[0]}</span>
+                      <span className="mt-1 hidden items-center gap-1 text-[10px] opacity-70 sm:inline-flex">
+                        <Users width={10} height={10} /> {event.dancerPairs} pairs
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {view === 'list' && (
         <div>
           {filterDate && (
-            <div className="flex items-center justify-between border-b border-hhfg-forest/10 bg-hhfg-mist/50 px-4 py-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-1 border-b border-hhfg-forest/10 bg-hhfg-mist/50 px-4 py-2 text-xs">
               <span className="font-medium text-hhfg-forest">Showing {formatShortDate(filterDate)} only</span>
               <button type="button" onClick={() => onShowDay('')} className="font-semibold text-hhfg-emerald hover:underline">
                 Show all dates
@@ -248,7 +259,7 @@ export function AdminCalendar({ view, cursor, invitations, filterDate, onSelect,
                     <MapPin width={11} height={11} /> {item.location}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2 text-[11px]">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] sm:shrink-0">
                   <span className="rounded-sm bg-hhfg-mist px-2 py-0.5 font-medium text-hhfg-emerald">{item.danceType}</span>
                   <span className="flex items-center gap-1 text-hhfg-forest/60"><Users width={11} height={11} /> {item.dancerPairs}</span>
                   <span className={`rounded-full px-2 py-0.5 font-semibold ${

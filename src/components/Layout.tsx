@@ -148,7 +148,7 @@ export function Layout() {
       </main>
 
       <footer className="mt-0 border-t-4 border-hhfg-bamboo bg-hhfg-forest text-hhfg-mist/80">
-        <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="container-page grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
             <Wordmark onDark />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-hhfg-mist/65">

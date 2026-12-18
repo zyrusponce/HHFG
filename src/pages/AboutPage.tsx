@@ -35,7 +35,7 @@ export function AboutPage() {
       </section>
 
       <section className="container-page py-16">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1fr]">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1fr]">
           <div>
             <p className="eyebrow">History</p>
             <h2 className="mt-2 font-serif text-3xl leading-tight">From the plaza to the province</h2>
@@ -116,7 +116,7 @@ export function AboutPage() {
             <Link to="/members" className="link-underline text-sm font-semibold">See the full roster</Link>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
             {[
               {
                 label: 'Regular members',
@@ -142,7 +142,7 @@ export function AboutPage() {
       <section className="container-page py-16">
         <p className="eyebrow">How we work</p>
         <h2 className="mt-2 max-w-xl font-serif text-3xl leading-tight">Three habits the troupe keeps</h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
           {values.map((value, i) => (
             <div key={value.title} className="border-t-2 border-hhfg-bamboo pt-5">
               <span className="font-serif text-sm text-hhfg-forest/35">0{i + 1}</span>

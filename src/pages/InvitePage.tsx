@@ -209,7 +209,7 @@ export function InvitePage() {
             </p>
 
             {submitted && (
-              <dl className="mt-6 grid gap-px overflow-hidden border border-hhfg-sage bg-hhfg-forest/12 text-sm sm:grid-cols-2">
+              <dl className="mt-6 grid grid-cols-1 gap-px overflow-hidden border border-hhfg-sage bg-hhfg-forest/12 text-sm sm:grid-cols-2">
                 <div className="bg-hhfg-surface p-4">
                   <dt className="text-[10px] font-semibold uppercase tracking-label text-hhfg-forest/45">Organization</dt>
                   <dd className="mt-1 font-medium text-hhfg-forest">{submitted.inviterName}</dd>
@@ -260,7 +260,7 @@ export function InvitePage() {
     <div className="bg-hhfg-mist">
       <section className="border-b border-hhfg-sage bg-gradient-to-b from-hhfg-sage/45 to-hhfg-surface">
         <div className="container-page py-12">
-          <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-label text-hhfg-emerald">
                 <QrIcon width={14} height={14} /> Dance invitation form
@@ -283,7 +283,7 @@ export function InvitePage() {
         </div>
       </section>
 
-      <section className="container-page grid gap-8 py-10 lg:grid-cols-[1.55fr_0.85fr] lg:items-start">
+      <section className="container-page grid grid-cols-1 gap-8 py-10 lg:grid-cols-[1.55fr_0.85fr] lg:items-start">
         <form onSubmit={handleSubmit} noValidate className="border border-hhfg-sage bg-hhfg-surface p-5 sm:p-7">
           <fieldset className="border-b border-hhfg-forest/10 pb-6">
             <legend className="flex items-center gap-2 font-serif text-lg text-hhfg-forest">
@@ -291,7 +291,7 @@ export function InvitePage() {
               Who is inviting the troupe
             </legend>
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label htmlFor="inviterName" className="field-label">Name of inviter / organization <span className="text-hhfg-crimson">*</span></label>
                 <input
@@ -350,7 +350,7 @@ export function InvitePage() {
               When and where
             </legend>
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label htmlFor="location" className="field-label">Venue and barangay / municipality <span className="text-hhfg-crimson">*</span></label>
                 <input
@@ -425,7 +425,7 @@ export function InvitePage() {
 
             <div className="mt-4">
               <span className="field-label">Type of dance invitation <span className="text-hhfg-crimson">*</span></span>
-              <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Type of dance invitation" aria-invalid={!!errors.danceType}>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Type of dance invitation" aria-invalid={!!errors.danceType}>
                 {DANCE_TYPES.map((option) => (
                   <label
                     key={option.value}
@@ -565,7 +565,7 @@ export function InvitePage() {
 
             <div className="mt-6 flex flex-col gap-3 border-t border-hhfg-forest/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-hhfg-forest/50">Fields marked <span className="text-hhfg-crimson">*</span> are required.</p>
-              <button type="submit" disabled={submitting} className="btn-primary px-6 py-3">
+              <button type="submit" disabled={submitting} className="btn-primary w-full px-6 py-3 sm:w-auto">
                 {submitting ? 'Sending request…' : 'Submit invitation request'}
                 {!submitting && <ArrowRight width={16} height={16} />}
               </button>

@@ -142,32 +142,32 @@ export function InvitationInspector({
               type="button"
               onClick={saveNote}
               disabled={busy || savingNote}
-              className="btn-outline px-4 py-2.5 text-xs disabled:opacity-50 sm:mr-auto"
+              className="btn-outline w-full px-4 py-2.5 text-xs disabled:opacity-50 sm:mr-auto sm:w-auto"
             >
               <Notes width={15} height={15} /> {savingNote ? 'Saving note…' : noteSaved ? 'Note saved' : 'Save admin note'}
             </button>
             {invitation.status !== 'declined' && (
-              <button type="button" onClick={() => onDecline(invitation.id)} disabled={busy} className="btn-outline border-hhfg-crimson/40 px-4 py-2.5 text-xs text-[#a51d1d] hover:bg-hhfg-crimson/5 disabled:opacity-50">
+              <button type="button" onClick={() => onDecline(invitation.id)} disabled={busy} className="btn-outline w-full border-hhfg-crimson/40 px-4 py-2.5 text-xs text-[#a51d1d] hover:bg-hhfg-crimson/5 disabled:opacity-50 sm:w-auto">
                 Decline
               </button>
             )}
             {invitation.status === 'pending' && !invitation.hasConflict && (
-              <button type="button" onClick={() => onApprove(invitation.id)} disabled={busy} className="btn-primary px-4 py-2.5 text-xs disabled:opacity-50">
+              <button type="button" onClick={() => onApprove(invitation.id)} disabled={busy} className="btn-primary w-full px-4 py-2.5 text-xs disabled:opacity-50 sm:w-auto">
                 <Check width={15} height={15} /> {busy ? 'Saving…' : 'Approve'}
               </button>
             )}
             {invitation.status === 'pending' && invitation.hasConflict && (
               confirmOverride ? (
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => onOverride(invitation.id, note)} disabled={busy} className="btn bg-hhfg-crimson px-4 py-2.5 text-xs text-white hover:bg-[#b91c1c] disabled:opacity-50">
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                  <button type="button" onClick={() => onOverride(invitation.id, note)} disabled={busy} className="btn w-full bg-hhfg-crimson px-4 py-2.5 text-xs text-white hover:bg-[#b91c1c] disabled:opacity-50 sm:w-auto">
                     {busy ? 'Saving…' : 'Confirm override'}
                   </button>
-                  <button type="button" onClick={() => setConfirmOverride(false)} disabled={busy} className="btn-outline px-3 py-2.5 text-xs disabled:opacity-50">
+                  <button type="button" onClick={() => setConfirmOverride(false)} disabled={busy} className="btn-outline w-full px-3 py-2.5 text-xs disabled:opacity-50 sm:w-auto">
                     Cancel
                   </button>
                 </div>
               ) : (
-                <button type="button" onClick={() => setConfirmOverride(true)} disabled={busy} className="btn bg-hhfg-crimson px-4 py-2.5 text-xs text-white hover:bg-[#b91c1c] disabled:opacity-50">
+                <button type="button" onClick={() => setConfirmOverride(true)} disabled={busy} className="btn w-full bg-hhfg-crimson px-4 py-2.5 text-xs text-white hover:bg-[#b91c1c] disabled:opacity-50 sm:w-auto">
                   Accept despite conflict
                 </button>
               )
@@ -192,7 +192,7 @@ export function InvitationInspector({
           <span className="text-[11px] text-hhfg-forest/45">Ref {invitation.id}</span>
         </div>
 
-        <dl className="grid gap-4 sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <DetailRow icon={<Clock width={16} height={16} />} label="Schedule">
             {formatWeekday(invitation.eventDate)}, {formatDate(invitation.eventDate)}
             <br />
@@ -306,7 +306,7 @@ export function InvitationInspector({
         )}
 
         {!invitation.hasConflict && !invitation.conflictOverridden && invitation.status !== 'declined' && (
-          <div className="grid gap-2 border border-hhfg-emerald/25 bg-hhfg-emerald/5 px-4 py-3 text-xs text-hhfg-forest/70 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 border border-hhfg-emerald/25 bg-hhfg-emerald/5 px-4 py-3 text-xs text-hhfg-forest/70 sm:grid-cols-2">
             <p className="flex items-center gap-1.5"><Check width={14} height={14} className="text-hhfg-emerald" /> No overlap on this date</p>
             <p className="flex items-center gap-1.5"><Users width={14} height={14} className="text-hhfg-emerald" /> {sameDayTotal} pairs booked that day</p>
           </div>

@@ -170,7 +170,7 @@ export function EventsPage() {
                     {upcoming.length} {upcoming.length === 1 ? 'event' : 'events'}
                   </span>
                 </div>
-                <div className="mt-4 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                   {upcoming.map((post) => (
                     <PostCard key={post.id} post={post} onOpen={() => setOpenPost(post)} />
                   ))}
@@ -187,7 +187,7 @@ export function EventsPage() {
                     {past.length} {past.length === 1 ? 'entry' : 'entries'}
                   </span>
                 </div>
-                <div className="mt-4 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                   {past.map((post) => (
                     <PostCard key={post.id} post={post} onOpen={() => setOpenPost(post)} />
                   ))}
