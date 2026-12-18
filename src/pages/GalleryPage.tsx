@@ -68,17 +68,17 @@ export function GalleryPage() {
                     type="button"
                     onClick={() => setOpenPhoto(photo)}
                     className="group block overflow-hidden border border-hhfg-sage text-left"
-                    aria-label={`Open photo from ${photo.year}, ${photo.suite}`}
+                    aria-label={`Open photo from ${photo.year}${photo.suite ? `, ${photo.suite}` : ''}`}
                   >
                     {photo.image ? (
                       <img
                         src={photo.image}
-                        alt={photo.caption || `${photo.suite} dance performance, ${photo.year}`}
+                        alt={photo.caption || (photo.suite ? `${photo.suite} dance performance, ${photo.year}` : `Hiyas ng Hagonoy photo from ${photo.year}`)}
                         loading="lazy"
                         className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                       />
                     ) : (
-                      <ArtTile seed={photo.seed} suite={photo.suite} label={photo.suite} className="aspect-square" />
+                      <ArtTile seed={photo.seed} suite={photo.suite ?? 'Rural'} label={photo.suite ?? 'Rural'} className="aspect-square" />
                     )}
                   </button>
                 ))}
@@ -91,18 +91,18 @@ export function GalleryPage() {
       <Modal
         open={!!openPhoto}
         onClose={() => setOpenPhoto(null)}
-        title={openPhoto ? `${openPhoto.year} · ${openPhoto.suite}` : ''}
+        title={openPhoto ? `${openPhoto.year}${openPhoto.suite ? ` · ${openPhoto.suite}` : ''}` : ''}
         size="lg"
       >
         {openPhoto &&
           (openPhoto.image ? (
             <img
               src={openPhoto.image}
-              alt={openPhoto.caption || `${openPhoto.suite} dance performance, ${openPhoto.year}`}
+              alt={openPhoto.caption || (openPhoto.suite ? `${openPhoto.suite} dance performance, ${openPhoto.year}` : `Hiyas ng Hagonoy photo from ${openPhoto.year}`)}
               className="w-full object-cover"
             />
           ) : (
-            <ArtTile seed={openPhoto.seed} suite={openPhoto.suite} label={openPhoto.suite} className="aspect-[3/2]" />
+            <ArtTile seed={openPhoto.seed} suite={openPhoto.suite ?? 'Rural'} label={openPhoto.suite ?? 'Rural'} className="aspect-[3/2]" />
           ))}
       </Modal>
     </div>

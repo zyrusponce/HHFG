@@ -35,7 +35,7 @@ export const SUITE_NOTES: Record<DanceSuite, string> = {
 
 export interface GalleryItem {
   id: string;
-  suite: DanceSuite;
+  suite?: DanceSuite;
   caption: string;
   location: string;
   year: number;
@@ -43,8 +43,8 @@ export interface GalleryItem {
   image?: string;
 }
 
-/** Ten hand-picked photos for each year, taken from the troupe's Facebook page. */
-const CURATED_PHOTOS: { file: string; year: number; suite: DanceSuite }[] = [
+/** Ten hand-picked photos for each year, taken from the troupe's Facebook page albums. */
+const CURATED_PHOTOS: { file: string; year: number; suite?: DanceSuite }[] = [
   // 2017
   { file: 'year-2017-011', year: 2017, suite: 'Western influenced' },
   { file: 'year-2017-014', year: 2017, suite: 'Western influenced' },
@@ -89,6 +89,28 @@ const CURATED_PHOTOS: { file: string; year: number; suite: DanceSuite }[] = [
   { file: 'year-2020-068', year: 2020, suite: 'Rural' },
   { file: 'year-2020-074', year: 2020, suite: 'Rural' },
   { file: 'year-2020-110', year: 2020, suite: 'Rural' },
+  // 2021
+  { file: 'year-2021-001', year: 2021 },
+  { file: 'year-2021-002', year: 2021 },
+  { file: 'year-2021-003', year: 2021 },
+  { file: 'year-2021-004', year: 2021 },
+  { file: 'year-2021-005', year: 2021 },
+  { file: 'year-2021-006', year: 2021 },
+  { file: 'year-2021-007', year: 2021 },
+  { file: 'year-2021-008', year: 2021 },
+  { file: 'year-2021-009', year: 2021 },
+  { file: 'year-2021-010', year: 2021 },
+  // 2022
+  { file: 'year-2022-001', year: 2022 },
+  { file: 'year-2022-002', year: 2022 },
+  { file: 'year-2022-003', year: 2022 },
+  { file: 'year-2022-004', year: 2022 },
+  { file: 'year-2022-005', year: 2022 },
+  { file: 'year-2022-006', year: 2022 },
+  { file: 'year-2022-007', year: 2022 },
+  { file: 'year-2022-008', year: 2022 },
+  { file: 'year-2022-009', year: 2022 },
+  { file: 'year-2022-010', year: 2022 },
   // 2023
   { file: 'year-2023-016', year: 2023, suite: 'Mindanao' },
   { file: 'year-2023-242', year: 2023, suite: 'Mindanao' },
