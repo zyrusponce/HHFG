@@ -45,7 +45,7 @@ const DANCE_SUITE_FROM_DB: Record<DanceSuiteDb, DanceSuite> = {
 const MEMBER_ROLE_LABEL: Record<MemberRoleDb, string> = {
   PRESIDENT: 'President',
   CHOREOGRAPHER: 'Choreographer',
-  SENIOR_DANCER: 'Senior Dancer',
+  SENIOR_DANCER: 'Regular Dancer',
   TRAINEE: 'Trainee',
   PROPS_WARDROBE: 'Props & Wardrobe',
   MUSICIAN: 'Musician',
@@ -82,7 +82,7 @@ export function mapMemberRow(row: Database['public']['Tables']['troupe_members']
     fullName: row.full_name,
     role,
     roleLabel: MEMBER_ROLE_LABEL[row.role],
-    batchYear: row.batch_year,
+    batchYear: row.batch_year || undefined,
     photoUrl: row.photo_url,
     isActive: row.is_active,
   };
