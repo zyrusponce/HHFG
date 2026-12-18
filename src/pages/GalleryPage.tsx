@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import type { DanceSuite } from '../types/models';
-import { DANCE_SUITES, GALLERY_ITEMS } from '../data/mockData';
+import { GALLERY_ITEMS, type GalleryItem } from '../data/mockData';
 import { ArtTile } from '../components/ArtTile';
 import { Modal } from '../components/Modal';
 
-export function GalleryPage() {
-  const [suite, setSuite] = useState<DanceSuite | 'All'>('All');
-  const [openPhoto, setOpenPhoto] = useState<(typeof GALLERY_ITEMS)[number] | null>(null);
-  const [visiblePhotos, setVisiblePhotos] = useState(24);
+const YEARS = Array.from(new Set(GALLERY_ITEMS.map((item) => item.year))).sort((a, b) => b - a);
 
-  const photos = GALLERY_ITEMS.filter((item) => suite === 'All' || item.suite === suite);
-  const shownPhotos = photos.slice(0, visiblePhotos);
+export function GalleryPage() {
+  const [year, setYear] = useState<number | 'All'>('All');
+  const [openPhoto, setOpenPhoto] = useState<GalleryItem | null>(null);
+
+  const photos = GALLERY_ITEMS.filter((item) => year === 'All' || item.year === year);
+  const grouped = YEARS.filter((y) => photos.some((photo) => photo.year === y)).map((y) => ({
+    year: y,
+    photos: photos.filter((photo) => photo.year === y),
+  }));
 
   return (
     <div className="bg-hhfg-mist">
@@ -19,24 +22,24 @@ export function GalleryPage() {
           <p className="eyebrow">Gallery</p>
           <h1 className="mt-2 font-serif text-[2.15rem] leading-[1.1] text-hhfg-forest sm:text-[2.6rem]">Photo gallery</h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-hhfg-forest/70">
-            Photos from performances, rehearsals, and workshops, grouped by dance suite. New frames
-            are added after every programme.
+            Ten standout photos from each year of performances, rehearsals, and community work.
+            New picks are added after every programme.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter gallery by dance suite">
-            {(['All', ...DANCE_SUITES] as const).map((option) => (
+          <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter gallery by year">
+            {(['All', ...YEARS] as const).map((option) => (
               <button
                 key={option}
                 type="button"
-                onClick={() => { setSuite(option); setVisiblePhotos(24); }}
-                aria-pressed={suite === option}
+                onClick={() => setYear(option)}
+                aria-pressed={year === option}
                 className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  suite === option
+                  year === option
                     ? 'border-hhfg-emerald bg-hhfg-emerald text-white'
                     : 'border-hhfg-forest/20 text-hhfg-forest/70 hover:border-hhfg-emerald/50'
                 }`}
               >
-                {option}
+                {option === 'All' ? 'All years' : option}
               </button>
             ))}
           </div>
@@ -49,54 +52,55 @@ export function GalleryPage() {
           Non-Christian, Western-influenced, and Cordillera.
         </p>
 
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-          {shownPhotos.map((photo) => (
-            <button
-              key={photo.id}
-              type="button"
-              onClick={() => setOpenPhoto(photo)}
-              className="group block overflow-hidden border border-hhfg-sage text-left"
-              aria-label={`Open photo ${photo.suite}`}
-            >
-              {photo.image ? (
-                <img
-                  src={photo.image}
-                  alt={photo.caption}
-                  loading="lazy"
-                  className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                />
-              ) : (
-                <ArtTile seed={photo.seed} suite={photo.suite} label={photo.suite} className="aspect-square" />
-              )}
-            </button>
+        <div className="mt-8 space-y-12">
+          {grouped.map((group) => (
+            <div key={group.year}>
+              <div className="flex items-end justify-between gap-4 border-b border-hhfg-sage pb-3">
+                <h2 className="font-serif text-2xl text-hhfg-forest sm:text-3xl">{group.year}</h2>
+                <p className="text-xs text-hhfg-forest/55">
+                  {group.photos.length} selected {group.photos.length === 1 ? 'photo' : 'photos'}
+                </p>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+                {group.photos.map((photo) => (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    onClick={() => setOpenPhoto(photo)}
+                    className="group block overflow-hidden border border-hhfg-sage text-left"
+                    aria-label={`Open photo from ${photo.year}, ${photo.suite}`}
+                  >
+                    {photo.image ? (
+                      <img
+                        src={photo.image}
+                        alt={photo.caption || `${photo.suite} dance performance, ${photo.year}`}
+                        loading="lazy"
+                        className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                    ) : (
+                      <ArtTile seed={photo.seed} suite={photo.suite} label={photo.suite} className="aspect-square" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
-
-        {shownPhotos.length < photos.length && (
-          <div className="mt-8 flex flex-col items-center gap-3 border-t border-hhfg-sage pt-6">
-            <p className="text-xs text-hhfg-forest/55">
-              Showing {shownPhotos.length} of {photos.length} photos
-            </p>
-            <button
-              type="button"
-              onClick={() => setVisiblePhotos((count) => count + 24)}
-              className="btn-outline"
-            >
-              Show more photos
-            </button>
-          </div>
-        )}
       </section>
 
       <Modal
         open={!!openPhoto}
         onClose={() => setOpenPhoto(null)}
-        title={openPhoto?.suite ?? ''}
+        title={openPhoto ? `${openPhoto.year} · ${openPhoto.suite}` : ''}
         size="lg"
       >
         {openPhoto &&
           (openPhoto.image ? (
-            <img src={openPhoto.image} alt={openPhoto.caption} className="w-full object-cover" />
+            <img
+              src={openPhoto.image}
+              alt={openPhoto.caption || `${openPhoto.suite} dance performance, ${openPhoto.year}`}
+              className="w-full object-cover"
+            />
           ) : (
             <ArtTile seed={openPhoto.seed} suite={openPhoto.suite} label={openPhoto.suite} className="aspect-[3/2]" />
           ))}
