@@ -2,10 +2,9 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { DANCE_SUITES, ORG, SUITE_NOTES } from '../data/mockData';
 import { useBlogPosts } from '../hooks/usePublicData';
-import { formatDate, todayIso } from '../utils/dateUtils';
+import { todayIso } from '../utils/dateUtils';
 import { SectionHeading } from '../components/SectionHeading';
-import { EmptyNotice, ErrorNotice, LoadingNotice } from '../components/QueryNotice';
-import { ArtTile, SuitePill } from '../components/ArtTile';
+import { ErrorNotice, LoadingNotice } from '../components/QueryNotice';
 import { ArrowRight, Check, Users } from '../components/Icons';
 
 export function HomePage() {
@@ -43,11 +42,6 @@ export function HomePage() {
   const comingUp = [...allPosts]
     .filter((post) => post.eventDate >= today)
     .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
-    .slice(0, 3);
-
-  const posts = [...allPosts]
-    .filter((post) => post.eventDate < today)
-    .sort((a, b) => b.eventDate.localeCompare(a.eventDate))
     .slice(0, 3);
 
   return (
@@ -188,47 +182,6 @@ export function HomePage() {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Activities */}
-      <section className="container-page py-16">
-        <SectionHeading
-          eyebrow="Troupe events"
-          title="Activities, workshops, and community work"
-          intro="Events the troupe organises on its own, from workshops to competitions and outreach drives."
-          action={
-            <Link to="/events" className="btn-outline">
-              All events <ArrowRight width={15} height={15} />
-            </Link>
-          }
-        />
-
-        {postsLoading ? (
-          <LoadingNotice className="mt-8">Loading activities…</LoadingNotice>
-        ) : postsError ? (
-          <ErrorNotice className="mt-8" message={postsError} onRetry={reloadPosts} />
-        ) : posts.length === 0 ? (
-          <EmptyNotice className="mt-8">No activity entries yet. Past programmes and community work will appear here.</EmptyNotice>
-        ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {posts.map((post) => (
-            <Link key={post.id} to={`/events?post=${post.slug}`} className="group flex flex-col">
-              <ArtTile seed={post.coverImage} src={post.coverPhoto} suite={post.danceSuite} caption={post.title} plain className="aspect-[4/3]" />
-              <div className="flex flex-1 flex-col border border-t-0 border-hhfg-sage bg-hhfg-surface p-5">
-                <div className="flex items-center justify-between gap-2">
-                  {post.danceSuite && <SuitePill suite={post.danceSuite} />}
-                  <span className="text-[11px] text-hhfg-forest/45">{formatDate(post.eventDate, { month: 'short', day: 'numeric' })}</span>
-                </div>
-                <h3 className="mt-3 font-serif text-lg leading-snug text-hhfg-forest group-hover:text-hhfg-emerald">{post.title}</h3>
-                <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-hhfg-forest/65">{post.excerpt}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-hhfg-emerald">
-                  Read the entry <ArrowRight width={14} height={14} />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-        )}
       </section>
 
       {/* CTA */}
