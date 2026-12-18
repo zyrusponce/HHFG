@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { DanceInvitation, DanceInvitationType } from '../types/models';
-import { useInvitations } from '../store/InvitationStore';
-import { detectScheduleConflict } from '../utils/conflictDetector';
+import type { DanceInvitationType } from '../types/models';
+import { useUpcomingEvents } from '../hooks/usePublicData';
+import {
+  evaluateAgainstApprovedEvents,
+  submitInvitation,
+  type SubmittedInvitation,
+} from '../services/invitation.service';
 import { durationLabel, formatDate, todayIso, toTimeLabel } from '../utils/dateUtils';
 import { AlertTriangle, ArrowRight, CalendarIcon, Check, Clock, FileIcon, MapPin, Users, CloseIcon, QrIcon } from '../components/Icons';
 
@@ -14,7 +18,7 @@ const DANCE_TYPES: { value: DanceInvitationType; copy: string }[] = [
 ];
 
 const ACCEPTED_FILES = '.pdf,.docx,.jpg,.jpeg,.png';
-const MAX_FILE_MB = 5;
+const MAX_FILE_MB = 10;
 
 interface FormState {
   inviterName: string;
@@ -46,6 +50,10 @@ function formatPhMobile(raw: string): string {
   const digits = raw.replace(/\D/g, '').slice(0, 11);
   const parts = [digits.slice(0, 4), digits.slice(4, 7), digits.slice(7, 11)].filter(Boolean);
   return parts.join('-');
+}
+
+function displayMobile(digits: string): string {
+  return digits.length === 11 ? `${digits.slice(0, 4)}-${digits.slice(4, 7)}-${digits.slice(7)}` : digits;
 }
 
 function validate(form: FormState, letter: File | null): Errors {
@@ -95,14 +103,15 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 export function InvitePage() {
-  const { invitations, addInvitation } = useInvitations();
+  const { data: approvedEvents } = useUpcomingEvents();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [letter, setLetter] = useState<File | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [dragging, setDragging] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [reference, setReference] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState<DanceInvitation | null>(null);
+  const [submitted, setSubmitted] = useState<SubmittedInvitation | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -114,25 +123,16 @@ export function InvitePage() {
 
   const conflictPreview = useMemo(() => {
     if (!form.eventDate || !form.startTime || !form.endTime || endTimeInvalid) return null;
-    const candidate: DanceInvitation = {
-      id: 'preview',
-      inviterName: form.inviterName || 'Your request',
-      contactNumber: form.contactNumber,
-      location: form.location,
-      eventDate: form.eventDate,
-      startTime: form.startTime,
-      endTime: form.endTime,
-      danceType: (form.danceType || 'Cultural Show') as DanceInvitationType,
-      dancerPairs: pairs,
-      letterFileName: letter?.name ?? '',
-      letterFileUrl: '',
-      status: 'pending',
-      hasConflict: false,
-      conflictOverridden: false,
-      createdAt: new Date().toISOString(),
-    };
-    return detectScheduleConflict(candidate, invitations);
-  }, [form.eventDate, form.startTime, form.endTime, form.danceType, form.inviterName, form.contactNumber, form.location, pairs, letter, invitations, endTimeInvalid]);
+    return evaluateAgainstApprovedEvents(
+      {
+        eventDate: form.eventDate,
+        startTime: form.startTime,
+        endTime: form.endTime,
+        dancerPairs: pairs,
+      },
+      approvedEvents,
+    );
+  }, [form.eventDate, form.startTime, form.endTime, pairs, approvedEvents, endTimeInvalid]);
 
   const update = (key: keyof FormState, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -145,7 +145,7 @@ export function InvitePage() {
     setErrors((current) => ({ ...current, letter: undefined }));
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors = validate(form, letter);
     setErrors(nextErrors);
@@ -156,39 +156,38 @@ export function InvitePage() {
     }
 
     setSubmitting(true);
-    const sequence = String(invitations.length + 49).padStart(3, '0');
-    const invitation: DanceInvitation = {
-      id: `INV-${new Date().getFullYear()}-${sequence}`,
-      inviterName: form.inviterName.trim(),
-      contactNumber: form.contactNumber,
-      contactEmail: form.contactEmail.trim() || undefined,
-      location: form.location.trim(),
-      eventDate: form.eventDate,
-      startTime: form.startTime,
-      endTime: form.endTime,
-      danceType: form.danceType as DanceInvitationType,
-      dancerPairs: pairs,
-      letterFileName: letter!.name,
-      letterFileUrl: '#uploaded-letter',
-      status: 'pending',
-      hasConflict: false,
-      conflictOverridden: false,
-      createdAt: new Date().toISOString(),
-    };
-
-    // Short delay so the submit state is visible, then the request lands in the admin calendar.
-    window.setTimeout(() => {
-      addInvitation(invitation);
-      setSubmitted({ ...invitation, hasConflict: conflictPreview?.hasConflict ?? false });
-      setReference(invitation.id);
+    setSubmitError('');
+    try {
+      const created = await submitInvitation(
+        {
+          inviterName: form.inviterName,
+          contactNumber: form.contactNumber,
+          emailOrSocial: form.contactEmail || undefined,
+          location: form.location,
+          eventDate: form.eventDate,
+          startTime: form.startTime,
+          endTime: form.endTime,
+          danceType: form.danceType as DanceInvitationType,
+          dancerPairs: pairs,
+        },
+        letter!,
+      );
+      setSubmitted(created);
+      setReference(`HHFG-${created.id.slice(0, 8).toUpperCase()}`);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : 'Could not send the invitation request. Please try again.',
+      );
+    } finally {
       setSubmitting(false);
-    }, 650);
+    }
   };
 
   const resetForm = () => {
     setForm(emptyForm);
     setLetter(null);
     setErrors({});
+    setSubmitError('');
     setReference(null);
     setSubmitted(null);
   };
@@ -217,7 +216,7 @@ export function InvitePage() {
                 </div>
                 <div className="bg-hhfg-surface p-4">
                   <dt className="text-[10px] font-semibold uppercase tracking-label text-hhfg-forest/45">Contact</dt>
-                  <dd className="mt-1 font-medium text-hhfg-forest">{submitted.contactNumber}</dd>
+                  <dd className="mt-1 font-medium text-hhfg-forest">{displayMobile(submitted.contactNumber)}</dd>
                 </div>
                 <div className="bg-hhfg-surface p-4">
                   <dt className="text-[10px] font-semibold uppercase tracking-label text-hhfg-forest/45">Date &amp; time</dt>
@@ -232,11 +231,11 @@ export function InvitePage() {
               </dl>
             )}
 
-            {submitted?.hasConflict && (
+            {conflictPreview?.hasConflict && (
               <div className="mt-4 flex gap-3 border border-hhfg-crimson/35 bg-hhfg-crimson/5 p-4 text-sm">
                 <AlertTriangle width={18} height={18} className="mt-0.5 shrink-0 text-[#b91c1c]" />
                 <p className="leading-relaxed text-hhfg-forest/75">
-                  The date you picked overlaps another request on the troupe's schedule. The officers
+                  The date you picked overlaps an approved booking on the troupe's schedule. The officers
                   may offer an adjusted time or split the company into two teams. Your request is
                   still recorded.
                 </p>
@@ -558,6 +557,12 @@ export function InvitePage() {
               </p>
             </div>
 
+            {submitError && (
+              <p role="alert" className="mt-5 border border-hhfg-crimson/35 bg-hhfg-crimson/5 px-4 py-3 text-xs leading-relaxed text-[#8f1d1d]">
+                {submitError}
+              </p>
+            )}
+
             <div className="mt-6 flex flex-col gap-3 border-t border-hhfg-forest/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-hhfg-forest/50">Fields marked <span className="text-hhfg-crimson">*</span> are required.</p>
               <button type="submit" disabled={submitting} className="btn-primary px-6 py-3">
@@ -613,9 +618,10 @@ export function InvitePage() {
                 <AlertTriangle width={16} height={16} /> Date overlaps another booking
               </p>
               <p className="mt-2 text-xs leading-relaxed text-hhfg-forest/70">
-                The troupe already has a request on this date within a {conflictPreview.bufferMinutes}-minute
-                travel buffer. You can still submit — the officers will decide if the company can
-                split into two teams.
+                The troupe already has an approved booking on this date within a{' '}
+                {conflictPreview.bufferMinutes}-minute travel buffer. You can still submit — the officers
+                will check your request against the full calendar and decide if the company can split
+                into two teams.
               </p>
             </div>
           )}

@@ -19,6 +19,7 @@ export interface DanceInvitation {
   dancerPairs: number;
   letterFileName: string;
   letterFileUrl: string;
+  letterStoragePath?: string;
   status: InvitationStatus;
   hasConflict: boolean;
   conflictOverridden: boolean;
@@ -26,7 +27,7 @@ export interface DanceInvitation {
   createdAt: string;
 }
 
-export type BlogCategory = 'Audition' | 'Concert' | 'Workshop' | 'Competition' | 'Outreach';
+export type BlogCategory = 'Activity' | 'Workshop' | 'Competition' | 'Outreach';
 
 export type DanceSuite = 'Western influenced' | 'Rural' | 'Cordillera' | 'Mindanao';
 
@@ -50,7 +51,17 @@ export interface TroupeMember {
   id: string;
   fullName: string;
   role: MemberRole;
+  roleLabel?: string;
   batchYear?: number;
   photoUrl: string;
   isActive: boolean;
+}
+
+export interface UpcomingEvent {
+  id: string;
+  eventDate: string;
+  startTime: string;
+  endTime: string;
+  location: string;
+  danceType: DanceInvitationType;
 }

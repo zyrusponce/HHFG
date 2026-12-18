@@ -119,6 +119,8 @@ const { data: members } = await supabase.from('troupe_members').select('*');
 
 ## Notes
 
-- The current frontend is a Vite single-page app. It uses sample data and browser storage for the invitation store, and the officer login is a local demo. It is not yet wired to Supabase.
-- The API routes in `src/app/api` are Web-standard `Request`/`Response` handlers shaped for a Next.js App Router host. Vite does not serve `/api/*`, so deploy them on a Next.js host or move them to Supabase Edge Functions before using the live backend.
-- The `supabase/` migration and seed have not been applied to a hosted project from this repository.
+- The frontend reads live data from Supabase: activities and members from their tables, approved performances from `public_upcoming_events`, and invitations from the officer dashboard.
+- The invitation form uploads letters to the private `invitation-letters` bucket and inserts a clean `PENDING` row. Anonymous visitors cannot read the invitation list. The form previews conflicts only against approved public events; officers see conflicts against every live booking.
+- The officer dashboard signs in with Supabase Auth, saves decisions and notes directly through RLS, and creates one-hour signed links for uploaded letters. Seeded sample records have no letter file, so their download link shows as unavailable.
+- The API routes in `src/app/api` are Web-standard `Request`/`Response` handlers shaped for a Next.js App Router host. Vite does not serve `/api/*`; the browser client covers the same operations through RLS. Deploy the routes on a Next.js host or move them to Supabase Edge Functions if you prefer server-side handling.
+- The migration and seed for this project were applied to the hosted Supabase project on 2026-12-18.

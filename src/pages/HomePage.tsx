@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { BLOG_POSTS, DANCE_SUITES, ORG, SUITE_NOTES } from '../data/mockData';
+import { DANCE_SUITES, ORG, SUITE_NOTES } from '../data/mockData';
+import { useBlogPosts } from '../hooks/usePublicData';
 import { formatDate, todayIso } from '../utils/dateUtils';
 import { SectionHeading } from '../components/SectionHeading';
+import { EmptyNotice, ErrorNotice, LoadingNotice } from '../components/QueryNotice';
 import { ArtTile, SuitePill } from '../components/ArtTile';
 import { ArrowRight, Check, Users } from '../components/Icons';
 
@@ -36,13 +38,14 @@ export function HomePage() {
     };
   }, []);
 
+  const { data: allPosts, loading: postsLoading, error: postsError, reload: reloadPosts } = useBlogPosts();
   const today = todayIso();
-  const comingUp = [...BLOG_POSTS]
+  const comingUp = [...allPosts]
     .filter((post) => post.eventDate >= today)
     .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
     .slice(0, 3);
 
-  const posts = [...BLOG_POSTS]
+  const posts = [...allPosts]
     .filter((post) => post.eventDate < today)
     .sort((a, b) => b.eventDate.localeCompare(a.eventDate))
     .slice(0, 3);
@@ -109,7 +112,7 @@ export function HomePage() {
         <SectionHeading
           eyebrow="Troupe events"
           title="Coming up at HHFG"
-          intro="Auditions, concerts, and workshops that the troupe organises itself."
+          intro="Activities, workshops, and competitions that the troupe organises itself."
           action={
             <Link to="/events" className="btn-outline bg-transparent">
               All events <ArrowRight width={15} height={15} />
@@ -117,7 +120,11 @@ export function HomePage() {
           }
         />
 
-        {comingUp.length > 0 ? (
+        {postsLoading ? (
+          <LoadingNotice className="mt-8">Loading upcoming events…</LoadingNotice>
+        ) : postsError ? (
+          <ErrorNotice className="mt-8" message={postsError} onRetry={reloadPosts} />
+        ) : comingUp.length > 0 ? (
           <ul className="mt-8 divide-y divide-hhfg-sage border border-hhfg-sage bg-hhfg-surface">
             {comingUp.map((post) => {
               const date = new Date(post.eventDate + 'T00:00:00');
@@ -145,7 +152,7 @@ export function HomePage() {
         ) : (
           <div className="mt-8 border border-dashed border-hhfg-forest/25 bg-hhfg-surface px-6 py-10 text-center">
             <p className="font-serif text-xl text-hhfg-forest">No events on the calendar yet</p>
-            <p className="mt-2 text-sm text-hhfg-forest/60">Auditions and concerts are posted here as soon as the dates are set.</p>
+            <p className="mt-2 text-sm text-hhfg-forest/60">Activities and workshops are posted here as soon as the dates are set.</p>
           </div>
         )}
       </section>
@@ -187,8 +194,8 @@ export function HomePage() {
       <section className="container-page py-16">
         <SectionHeading
           eyebrow="Troupe events"
-          title="Auditions, concerts, and community work"
-          intro="Events the troupe organises on its own, from open auditions to anniversary concerts and outreach drives."
+          title="Activities, workshops, and community work"
+          intro="Events the troupe organises on its own, from workshops to competitions and outreach drives."
           action={
             <Link to="/events" className="btn-outline">
               All events <ArrowRight width={15} height={15} />
@@ -196,6 +203,13 @@ export function HomePage() {
           }
         />
 
+        {postsLoading ? (
+          <LoadingNotice className="mt-8">Loading activities…</LoadingNotice>
+        ) : postsError ? (
+          <ErrorNotice className="mt-8" message={postsError} onRetry={reloadPosts} />
+        ) : posts.length === 0 ? (
+          <EmptyNotice className="mt-8">No activity entries yet. Past programmes and community work will appear here.</EmptyNotice>
+        ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {posts.map((post) => (
             <Link key={post.id} to={`/events?post=${post.slug}`} className="group flex flex-col">
@@ -214,6 +228,7 @@ export function HomePage() {
             </Link>
           ))}
         </div>
+        )}
       </section>
 
       {/* CTA */}

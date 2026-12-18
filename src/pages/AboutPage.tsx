@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { MILESTONES, ORG, PAGE_PHOTOS, TROUPE_MEMBERS } from '../data/mockData';
+import { MILESTONES, ORG, PAGE_PHOTOS } from '../data/mockData';
+import { useTroupeMembers } from '../hooks/usePublicData';
 import { ArrowRight, Facebook, Leaf } from '../components/Icons';
 
 const values = [
@@ -9,8 +10,9 @@ const values = [
 ];
 
 export function AboutPage() {
-  const regulars = TROUPE_MEMBERS.filter((m) => m.role === 'Regular').length;
-  const trainees = TROUPE_MEMBERS.filter((m) => m.role === 'Trainee').length;
+  const { data: members, loading: membersLoading } = useTroupeMembers();
+  const regulars = members.filter((m) => m.role === 'Regular').length;
+  const trainees = members.filter((m) => m.role === 'Trainee').length;
 
   return (
     <div className="bg-hhfg-mist">
@@ -118,12 +120,12 @@ export function AboutPage() {
             {[
               {
                 label: 'Regular members',
-                count: regulars,
+                count: membersLoading ? '…' : regulars,
                 copy: 'Dancers who carry the full repertoire and perform at every programme.',
               },
               {
                 label: 'Trainees',
-                count: trainees,
+                count: membersLoading ? '…' : trainees,
                 copy: 'New members in training. They join workshops and smaller numbers until they are ready for the full set.',
               },
             ].map((group) => (

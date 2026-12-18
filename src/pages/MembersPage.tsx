@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
-import { MEMBER_ROLES, TROUPE_MEMBERS } from '../data/mockData';
+import { useTroupeMembers } from '../hooks/usePublicData';
 import type { MemberRole } from '../types/models';
+import { ErrorNotice, LoadingNotice } from '../components/QueryNotice';
 import { SearchIcon, UserIcon, Users } from '../components/Icons';
+
+const MEMBER_ROLES: MemberRole[] = ['Regular', 'Trainee'];
 
 const roleTone: Record<MemberRole, string> = {
   Regular: 'bg-hhfg-forest text-hhfg-mint',
@@ -11,15 +14,16 @@ const roleTone: Record<MemberRole, string> = {
 export function MembersPage() {
   const [query, setQuery] = useState('');
   const [role, setRole] = useState<MemberRole | 'All'>('All');
+  const { data: members, loading, error, reload } = useTroupeMembers();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return TROUPE_MEMBERS.filter((member) => {
+    return members.filter((member) => {
       if (role !== 'All' && member.role !== role) return false;
       if (q && !member.fullName.toLowerCase().includes(q)) return false;
       return true;
     }).sort((a, b) => a.fullName.localeCompare(b.fullName));
-  }, [query, role]);
+  }, [members, query, role]);
 
   return (
     <div className="bg-hhfg-mist">
@@ -30,8 +34,8 @@ export function MembersPage() {
             <div>
               <h1 className="font-serif text-[2.15rem] leading-[1.1] text-hhfg-forest sm:text-[2.6rem]">Regulars and trainees</h1>
               <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-hhfg-forest/70">
-                {TROUPE_MEMBERS.length} members on the roster. Regulars carry the full repertoire; trainees
-                join workshops and smaller numbers until they are ready for the full set.
+                {loading ? 'Loading the roster…' : `${members.length} active members on the roster.`} Regulars carry
+                the full repertoire; trainees join workshops and smaller numbers until they are ready for the full set.
               </p>
             </div>
             <p className="flex shrink-0 items-center gap-2 border border-hhfg-emerald/25 bg-hhfg-emerald/5 px-3 py-2 text-xs font-semibold text-hhfg-emerald">
@@ -77,7 +81,11 @@ export function MembersPage() {
           </div>
         </div>
 
-        {filtered.length === 0 ? (
+        {loading ? (
+          <LoadingNotice className="mt-8">Loading the member roster…</LoadingNotice>
+        ) : error ? (
+          <ErrorNotice className="mt-8" message={error} onRetry={reload} />
+        ) : filtered.length === 0 ? (
           <div className="mt-8 border border-dashed border-hhfg-forest/25 bg-hhfg-surface px-6 py-14 text-center">
             <p className="font-serif text-xl text-hhfg-forest">No member matches this filter</p>
             <p className="mt-2 text-sm text-hhfg-forest/60">Try another role, or clear the search field.</p>
@@ -94,16 +102,22 @@ export function MembersPage() {
             {filtered.map((member) => (
               <li key={member.id} className="flex items-center gap-4 border border-hhfg-sage bg-hhfg-surface p-4">
                 <div
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-hhfg-forest/10 bg-hhfg-sage/50 text-hhfg-forest/45"
+                  className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-hhfg-forest/10 bg-hhfg-sage/50 text-hhfg-forest/45"
                   aria-hidden
                 >
-                  <UserIcon width={30} height={30} strokeWidth={1.4} />
+                  {member.photoUrl ? (
+                    <img src={member.photoUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center">
+                      <UserIcon width={30} height={30} strokeWidth={1.4} />
+                    </span>
+                  )}
                 </div>
                 <div className="min-w-0">
                   <h2 className="truncate font-serif text-[17px] leading-snug text-hhfg-forest">{member.fullName}</h2>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <span className={`rounded-sm px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${roleTone[member.role]}`}>
-                      {member.role}
+                      {member.roleLabel ?? member.role}
                     </span>
                     {member.batchYear && (
                       <span className="text-[11px] text-hhfg-forest/50">Batch {member.batchYear}</span>

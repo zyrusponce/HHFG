@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { BlogActivityPost, BlogCategory } from '../types/models';
-import { BLOG_POSTS } from '../data/mockData';
+import { useBlogPosts, useUpcomingEvents } from '../hooks/usePublicData';
 import { Modal } from '../components/Modal';
-import { ArrowRight, Clock } from '../components/Icons';
-import { formatDate, todayIso } from '../utils/dateUtils';
+import { EmptyNotice, ErrorNotice, LoadingNotice } from '../components/QueryNotice';
+import { ArrowRight, Clock, MapPin } from '../components/Icons';
+import { formatDate, todayIso, toTimeLabel } from '../utils/dateUtils';
 
-const CATEGORIES: (BlogCategory | 'All')[] = ['All', 'Audition', 'Concert', 'Workshop', 'Competition', 'Outreach'];
+const CATEGORIES: (BlogCategory | 'All')[] = ['All', 'Activity', 'Workshop', 'Competition', 'Outreach'];
 
 function readingMinutes(post: BlogActivityPost) {
   return Math.max(2, Math.round(post.content.split(/\s+/).length / 180));
@@ -44,25 +45,28 @@ export function EventsPage() {
   const [category, setCategory] = useState<BlogCategory | 'All'>('All');
   const [openPost, setOpenPost] = useState<BlogActivityPost | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
+  const { data: allPosts, loading: postsLoading, error: postsError, reload: reloadPosts } = useBlogPosts();
+  const { data: allUpcomingEvents, loading: eventsLoading, error: eventsError, reload: reloadEvents } = useUpcomingEvents();
 
   const posts = useMemo(
     () =>
-      [...BLOG_POSTS]
+      [...allPosts]
         .filter((post) => category === 'All' || post.category === category)
         .sort((a, b) => b.eventDate.localeCompare(a.eventDate)),
-    [category],
+    [allPosts, category],
   );
 
   const today = todayIso();
   const upcoming = posts.filter((post) => post.eventDate >= today);
   const past = posts.filter((post) => post.eventDate < today);
+  const upcomingPerformances = allUpcomingEvents.filter((event) => event.eventDate >= today);
 
   useEffect(() => {
     const slug = searchParams.get('post');
     if (!slug) return;
-    const match = BLOG_POSTS.find((post) => post.slug === slug);
+    const match = allPosts.find((post) => post.slug === slug);
     if (match) setOpenPost(match);
-  }, [searchParams]);
+  }, [searchParams, allPosts]);
 
   const closePost = () => {
     setOpenPost(null);
@@ -76,8 +80,8 @@ export function EventsPage() {
           <p className="eyebrow">Troupe events</p>
           <h1 className="mt-2 font-serif text-[2.15rem] leading-[1.1] text-hhfg-forest sm:text-[2.6rem]">Events we run</h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-hhfg-forest/70">
-            Auditions, concerts, workshops, competitions, and outreach that the troupe organises on
-            its own. Booking requests from other groups are handled through the invitation form.
+            Activities, workshops, competitions, and outreach that the troupe organises on its
+            own. Booking requests from other groups are handled through the invitation form.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter events by kind">
@@ -100,8 +104,57 @@ export function EventsPage() {
         </div>
       </section>
 
+      <section className="border-b border-hhfg-sage bg-hhfg-surface">
+        <div className="container-page py-8">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="eyebrow">Approved bookings</p>
+              <h2 className="mt-1 font-serif text-2xl leading-tight text-hhfg-forest">Performances on the calendar</h2>
+            </div>
+            <p className="text-xs text-hhfg-forest/50">Confirmed invitations from host organizations</p>
+          </div>
+
+          {eventsLoading ? (
+            <LoadingNotice className="mt-4">Loading the performance calendar…</LoadingNotice>
+          ) : eventsError ? (
+            <ErrorNotice className="mt-4" message={eventsError} onRetry={reloadEvents} />
+          ) : upcomingPerformances.length === 0 ? (
+            <EmptyNotice className="mt-4">No confirmed public performances are posted yet.</EmptyNotice>
+          ) : (
+            <ul className="mt-4 divide-y divide-hhfg-sage border border-hhfg-sage">
+              {upcomingPerformances.map((event) => {
+                const date = new Date(`${event.eventDate}T00:00:00`);
+                return (
+                  <li key={event.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
+                    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center bg-hhfg-pine text-hhfg-mist">
+                      <span className="font-serif text-lg leading-none text-hhfg-mint">{date.getDate()}</span>
+                      <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-label text-hhfg-mist/70">
+                        {date.toLocaleDateString('en-PH', { month: 'short' })}
+                      </span>
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-1.5 text-sm font-medium text-hhfg-forest">
+                        <MapPin width={13} height={13} className="shrink-0 text-hhfg-emerald" /> {event.location}
+                      </p>
+                      <p className="mt-0.5 text-xs text-hhfg-forest/55">{event.danceType}</p>
+                    </div>
+                    <span className="shrink-0 text-xs font-medium text-hhfg-forest/70">
+                      {toTimeLabel(event.startTime)} – {toTimeLabel(event.endTime)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </section>
+
       <section className="container-page py-10">
-        {posts.length === 0 ? (
+        {postsLoading ? (
+          <LoadingNotice>Loading events…</LoadingNotice>
+        ) : postsError ? (
+          <ErrorNotice message={postsError} onRetry={reloadPosts} />
+        ) : posts.length === 0 ? (
           <div className="border border-dashed border-hhfg-forest/25 bg-hhfg-surface px-6 py-14 text-center">
             <p className="font-serif text-xl text-hhfg-forest">Nothing filed under this kind yet</p>
             <p className="mt-2 text-sm text-hhfg-forest/60">Choose another filter to keep reading.</p>

@@ -10,11 +10,14 @@ interface InspectorProps {
   invitation: DanceInvitation | null;
   invitations: DanceInvitation[];
   bufferMinutes: number;
+  busy?: boolean;
+  actionError?: string | null;
   onClose: () => void;
   onApprove: (id: string) => void;
   onDecline: (id: string) => void;
   onOverride: (id: string, note?: string) => void;
-  onSaveNote: (id: string, note: string) => void;
+  onSaveNote: (id: string, note: string) => void | Promise<void>;
+  onGetLetterUrl?: (invitation: DanceInvitation) => Promise<string | null>;
 }
 
 function DetailRow({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
@@ -60,25 +63,60 @@ export function InvitationInspector({
   invitation,
   invitations,
   bufferMinutes,
+  busy = false,
+  actionError = null,
   onClose,
   onApprove,
   onDecline,
   onOverride,
   onSaveNote,
+  onGetLetterUrl,
 }: InspectorProps) {
   const [note, setNote] = useState('');
   const [confirmOverride, setConfirmOverride] = useState(false);
   const [showLetter, setShowLetter] = useState(false);
   const [noteSaved, setNoteSaved] = useState(false);
+  const [savingNote, setSavingNote] = useState(false);
+  const [letterUrl, setLetterUrl] = useState<string | null>(null);
+  const [letterLoading, setLetterLoading] = useState(false);
+  const [letterChecked, setLetterChecked] = useState(false);
 
   useEffect(() => {
     setNote(invitation?.adminNote ?? '');
     setConfirmOverride(false);
     setShowLetter(false);
     setNoteSaved(false);
-  }, [invitation?.id, invitation?.adminNote]);
+    setSavingNote(false);
+    setLetterUrl(null);
+    setLetterLoading(false);
+    setLetterChecked(false);
+  }, [invitation?.id]);
 
   if (!invitation) return null;
+
+  const saveNote = () => {
+    setSavingNote(true);
+    setNoteSaved(false);
+    Promise.resolve(onSaveNote(invitation.id, note))
+      .then(() => setNoteSaved(true))
+      .catch(() => setNoteSaved(false))
+      .finally(() => setSavingNote(false));
+  };
+
+  const toggleLetter = () => {
+    const next = !showLetter;
+    setShowLetter(next);
+    if (!next || letterChecked) return;
+
+    setLetterLoading(true);
+    Promise.resolve(onGetLetterUrl ? onGetLetterUrl(invitation) : null)
+      .then((url) => setLetterUrl(url))
+      .catch(() => setLetterUrl(null))
+      .finally(() => {
+        setLetterLoading(false);
+        setLetterChecked(true);
+      });
+  };
 
   const conflict = detectScheduleConflict(invitation, invitations, bufferMinutes);
   const isFuture = invitation.eventDate >= new Date().toISOString().slice(0, 10);
@@ -93,45 +131,53 @@ export function InvitationInspector({
       subtitle={`${formatDate(invitation.eventDate)} · ${toTimeLabel(invitation.startTime)} – ${toTimeLabel(invitation.endTime)}`}
       size="lg"
       footer={
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-          <button
-            type="button"
-            onClick={() => { onSaveNote(invitation.id, note); setNoteSaved(true); }}
-            className="btn-outline px-4 py-2.5 text-xs sm:mr-auto"
-          >
-            <Notes width={15} height={15} /> {noteSaved ? 'Note saved' : 'Save admin note'}
-          </button>
-          {invitation.status !== 'declined' && (
-            <button type="button" onClick={() => onDecline(invitation.id)} className="btn-outline border-hhfg-crimson/40 px-4 py-2.5 text-xs text-[#a51d1d] hover:bg-hhfg-crimson/5">
-              Decline
-            </button>
+        <div className="space-y-2">
+          {actionError && (
+            <p role="alert" className="border border-hhfg-crimson/35 bg-hhfg-crimson/5 px-3 py-2 text-xs leading-relaxed text-[#8f1d1d]">
+              {actionError}
+            </p>
           )}
-          {invitation.status === 'pending' && !invitation.hasConflict && (
-            <button type="button" onClick={() => onApprove(invitation.id)} className="btn-primary px-4 py-2.5 text-xs">
-              <Check width={15} height={15} /> Approve
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+            <button
+              type="button"
+              onClick={saveNote}
+              disabled={busy || savingNote}
+              className="btn-outline px-4 py-2.5 text-xs disabled:opacity-50 sm:mr-auto"
+            >
+              <Notes width={15} height={15} /> {savingNote ? 'Saving note…' : noteSaved ? 'Note saved' : 'Save admin note'}
             </button>
-          )}
-          {invitation.status === 'pending' && invitation.hasConflict && (
-            confirmOverride ? (
-              <div className="flex gap-2">
-                <button type="button" onClick={() => onOverride(invitation.id, note)} className="btn bg-hhfg-crimson px-4 py-2.5 text-xs text-white hover:bg-[#b91c1c]">
-                  Confirm override
-                </button>
-                <button type="button" onClick={() => setConfirmOverride(false)} className="btn-outline px-3 py-2.5 text-xs">
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <button type="button" onClick={() => setConfirmOverride(true)} className="btn bg-hhfg-crimson px-4 py-2.5 text-xs text-white hover:bg-[#b91c1c]">
-                Accept despite conflict
+            {invitation.status !== 'declined' && (
+              <button type="button" onClick={() => onDecline(invitation.id)} disabled={busy} className="btn-outline border-hhfg-crimson/40 px-4 py-2.5 text-xs text-[#a51d1d] hover:bg-hhfg-crimson/5 disabled:opacity-50">
+                Decline
               </button>
-            )
-          )}
-          {invitation.status === 'approved' && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-hhfg-emerald">
-              <Check width={15} height={15} /> {invitation.conflictOverridden ? 'Approved with override' : 'Approved'}
-            </span>
-          )}
+            )}
+            {invitation.status === 'pending' && !invitation.hasConflict && (
+              <button type="button" onClick={() => onApprove(invitation.id)} disabled={busy} className="btn-primary px-4 py-2.5 text-xs disabled:opacity-50">
+                <Check width={15} height={15} /> {busy ? 'Saving…' : 'Approve'}
+              </button>
+            )}
+            {invitation.status === 'pending' && invitation.hasConflict && (
+              confirmOverride ? (
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => onOverride(invitation.id, note)} disabled={busy} className="btn bg-hhfg-crimson px-4 py-2.5 text-xs text-white hover:bg-[#b91c1c] disabled:opacity-50">
+                    {busy ? 'Saving…' : 'Confirm override'}
+                  </button>
+                  <button type="button" onClick={() => setConfirmOverride(false)} disabled={busy} className="btn-outline px-3 py-2.5 text-xs disabled:opacity-50">
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirmOverride(true)} disabled={busy} className="btn bg-hhfg-crimson px-4 py-2.5 text-xs text-white hover:bg-[#b91c1c] disabled:opacity-50">
+                  Accept despite conflict
+                </button>
+              )
+            )}
+            {invitation.status === 'approved' && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-hhfg-emerald">
+                <Check width={15} height={15} /> {invitation.conflictOverridden ? 'Approved with override' : 'Approved'}
+              </span>
+            )}
+          </div>
         </div>
       }
     >
@@ -169,7 +215,7 @@ export function InvitationInspector({
           </div>
           <button
             type="button"
-            onClick={() => setShowLetter((v) => !v)}
+            onClick={toggleLetter}
             className="inline-flex items-center gap-1.5 border border-hhfg-forest/25 bg-white px-3 py-1.5 text-xs font-semibold text-hhfg-forest hover:border-hhfg-emerald"
             aria-expanded={showLetter}
           >
@@ -182,25 +228,25 @@ export function InvitationInspector({
             <LetterPreview invitation={invitation} />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="truncate text-xs text-hhfg-forest/50">{invitation.letterFileName}</p>
-              <a
-                href={invitation.letterFileUrl && invitation.letterFileUrl !== '#sample-letter' ? invitation.letterFileUrl : undefined}
-                download={invitation.letterFileName}
-                target="_blank"
-                rel="noreferrer"
-                aria-disabled={!invitation.letterFileUrl || invitation.letterFileUrl === '#sample-letter'}
-                onClick={(e) => {
-                  if (!invitation.letterFileUrl || invitation.letterFileUrl === '#sample-letter') e.preventDefault();
-                }}
-                className={`btn-outline px-3 py-1.5 text-xs ${
-                  !invitation.letterFileUrl || invitation.letterFileUrl === '#sample-letter' ? 'pointer-events-none opacity-40' : ''
-                }`}
-              >
-                <Download width={14} height={14} /> Download original
-              </a>
+              {letterLoading ? (
+                <span role="status" className="text-xs text-hhfg-forest/55">Preparing download link…</span>
+              ) : letterUrl ? (
+                <a
+                  href={letterUrl}
+                  download={invitation.letterFileName}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-outline px-3 py-1.5 text-xs"
+                >
+                  <Download width={14} height={14} /> Download original
+                </a>
+              ) : (
+                <span className="text-xs text-hhfg-forest/50">Original file unavailable</span>
+              )}
             </div>
-            {(!invitation.letterFileUrl || invitation.letterFileUrl === '#sample-letter') && (
+            {!letterLoading && letterChecked && !letterUrl && (
               <p className="text-[11px] text-hhfg-forest/45">
-                The original file is stored in the troupe's records. This preview shows the submitted details.
+                The original letter file is not stored for this record. This preview shows the submitted details.
               </p>
             )}
           </div>
