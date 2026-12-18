@@ -102,15 +102,15 @@ const CURATED_PHOTOS: { file: string; year: number; suite: DanceSuite }[] = [
   { file: 'year-2023-1079', year: 2023, suite: 'Cordillera' },
   // 2024
   { file: 'year-2024-034', year: 2024, suite: 'Cordillera' },
+  { file: 'year-2024-049', year: 2024, suite: 'Rural' },
   { file: 'year-2024-153', year: 2024, suite: 'Western influenced' },
   { file: 'year-2024-193', year: 2024, suite: 'Rural' },
   { file: 'year-2024-225', year: 2024, suite: 'Rural' },
-  { file: 'year-2024-254', year: 2024, suite: 'Rural' },
-  { file: 'year-2024-304', year: 2024, suite: 'Rural' },
   { file: 'year-2024-402', year: 2024, suite: 'Rural' },
+  { file: 'year-2024-408', year: 2024, suite: 'Rural' },
+  { file: 'year-2024-447', year: 2024, suite: 'Rural' },
   { file: 'year-2024-476', year: 2024, suite: 'Rural' },
   { file: 'year-2024-483', year: 2024, suite: 'Rural' },
-  { file: 'year-2024-532', year: 2024, suite: 'Western influenced' },
   // 2025
   { file: 'year-2025-305', year: 2025, suite: 'Rural' },
   { file: 'year-2025-307', year: 2025, suite: 'Rural' },
