@@ -45,9 +45,9 @@ export function ArtTile({ seed, src, label, suite, caption, className = '', comp
           backgroundImage: `linear-gradient(${angle}deg, ${palette.from} 0%, ${palette.to} 78%)`,
         }}
       />
-      <div className="weave absolute inset-0 opacity-60 mix-blend-soft-light" />
+      <div className="banig-field absolute inset-0 opacity-45 mix-blend-soft-light" />
       <div
-        className="absolute inset-0 opacity-70"
+        className="absolute inset-0 opacity-40"
         style={{
           backgroundImage: `repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0 2px, transparent 2px 22px)`,
         }}

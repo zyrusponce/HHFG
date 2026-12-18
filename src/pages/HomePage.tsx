@@ -233,6 +233,7 @@ export function HomePage() {
 
       {/* CTA */}
       <section className="bg-hhfg-forest">
+        <div className="banig-band h-3" aria-hidden="true" />
         <div className="container-page grid grid-cols-1 items-center gap-8 py-12 sm:grid-cols-[1fr_auto]">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-label text-hhfg-mint">Bookings for 2026–2027</p>

@@ -73,7 +73,7 @@ export function Layout() {
                 className={({ isActive }) =>
                   `relative rounded-sm px-3 py-2 text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'text-white after:absolute after:inset-x-3 after:-bottom-[1px] after:h-[2px] after:bg-hhfg-bamboo'
+                      ? 'text-white after:banig-band after:absolute after:inset-x-3 after:-bottom-[1px] after:h-[3px]'
                       : 'text-hhfg-mist/70 hover:text-white'
                   }`
                 }
@@ -147,7 +147,8 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="mt-0 border-t-4 border-hhfg-bamboo bg-hhfg-forest text-hhfg-mist/80">
+      <footer className="mt-0 bg-hhfg-forest text-hhfg-mist/80">
+        <div className="banig-band h-3.5" aria-hidden="true" />
         <div className="container-page grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
             <Wordmark onDark />

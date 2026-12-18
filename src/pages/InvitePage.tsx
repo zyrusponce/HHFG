@@ -626,7 +626,8 @@ export function InvitePage() {
             </div>
           )}
 
-          <div className="border border-hhfg-sage bg-hhfg-forest p-5 text-hhfg-mist">
+          <div className="overflow-hidden border border-hhfg-sage bg-hhfg-forest p-5 text-hhfg-mist">
+            <div className="banig-band -mx-5 -mt-5 mb-4 h-2" aria-hidden="true" />
             <h2 className="font-serif text-lg text-hhfg-mist">How review works</h2>
             <ol className="mt-3 space-y-3 text-[13px] leading-relaxed text-hhfg-mist/75">
               <li><span className="mr-2 font-serif text-hhfg-mint">01</span> Officers check the date against the troupe calendar.</li>
